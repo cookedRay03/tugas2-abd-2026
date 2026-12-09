@@ -8,11 +8,11 @@ Folder ini digunakan untuk menempatkan dataset yang dipakai dalam dashboard anal
 
 ## Informasi Dataset Kelompok
 
-- **Nama Dataset:** [Isi nama dataset]
-- **Sumber Data:** [Tautan sumber resmi / URL portal]
-- **Ukuran File Mentah:** [Ukuran dalam MB / GB]
-- **Jumlah Baris:** [Jumlah baris data, minimal >500 MB atau >1 Juta Baris]
-- **Format File:** [CSV / Parquet]
+- **Nama Dataset:** NYC Yellow Taxi Trip Records 2024
+- **Sumber Data:** NYC Taxi & Limousine Commission (TLC) | https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
+- **Ukuran File Mentah:** ±693 MB (berdasarkan metadata salinan dataset)
+- **Jumlah Baris:** 41.169.720 baris
+- **Format File:** Parquet
 
 ---
 
