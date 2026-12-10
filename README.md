@@ -90,7 +90,7 @@ Identitas lengkap (nama, NIM, akun GitHub) dicantumkan di [`identitas.md`](ident
 
 ## Tautan Produk Data
 
-- **Live Dashboard (HuggingFace Spaces):** `https://huggingface.co/spaces/WiraYudha/[nama_app]`
+- **Live Dashboard (HuggingFace Spaces):** `https://huggingface.co/spaces/WiraYudha/ABD-Tugas2`
 - **Video Demo (3–5 Menit):** `https://youtu.be/[video_id]` atau Google Drive Link
 
 ---
@@ -137,7 +137,7 @@ docker run -p 8501:8501 bigdata-dashboard
 ## Pernyataan Penggunaan AI (AI Disclosure Statement)
 
 Wajib diisi oleh seluruh kelompok:
-- **Apakah menggunakan AI (ChatGPT / Claude / GitHub Copilot / LLM lain)?** [Ya / Tidak]
-- **Jika Ya, sebutkan alat yang digunakan:** [Sebutkan alat]
-- **Komponen mana yang dibantu AI:** [Misal: saran kueri SQL window function, perbaikan CSS layout]
+- **Apakah menggunakan AI (ChatGPT / Claude / GitHub Copilot / LLM lain)?** Ya
+- **Jika Ya, sebutkan alat yang digunakan:** ChatGPT & Claude & Github Copilot (Fusion)
+- **Komponen mana yang dibantu AI:** (1) ChatGPT untuk saran dataset. (2) ChatGPT untuk prompt untuk ai agent di IDE untuk membuat script untuk mengunduh dataset di download_dataset.py. (3) Claude untuk membuat script ./eda.py
 - **Komitmen Tim:** Seluruh anggota tim memahami sepenuhnya kode yang diserahkan dan bertanggung jawab penuh atas integritas serta fungsionalitas aplikasi saat evaluasi/presentasi.
