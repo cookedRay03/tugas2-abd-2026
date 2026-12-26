@@ -1,87 +1,110 @@
-# Dokumen Arsitektur & Pitch Proposal Produk Data (Phase 1)
+# Proposal dan Arsitektur Data Product
 
-**Mata Kuliah:** Analisis Big Data  
-**Target Check-in:** Pertemuan 10 (Diumumkan Pertemuan 8, repositori dibagikan Pertemuan 9)  
-**Nama Tim:** [Tuliskan Nama Tim]  
-**Topik / Judul Produk Data:** [Contoh: Dashboard Pemantauan Cuaca Ekstrem dan Kualitas Udara Indonesia]  
+**Mata Kuliah:** Analisis Big Data
+**Nama Tim:** Wira Pratama
+**Judul Produk:** NYC Yellow Taxi Trip Analytics 2024
+**Status:** Implementasi dashboard lokal menggunakan data tahun 2024.
 
----
+## 1. Pitch Produk
 
-## 1. Problem Statement & Sasaran Pengguna (The Pitch)
+### Latar belakang
 
-### 1.1 Latar Belakang Masalah
-*Jelaskan permasalahan nyata atau kebutuhan analisis yang ingin diselesaikan melalui dashboard analitik ini. Mengapa data besar ini perlu disajikan secara interaktif?*
+NYC Taxi and Limousine Commission (TLC) menerbitkan catatan perjalanan taksi dalam volume besar. Data mentah bulanan sulit dijelajahi secara manual, sedangkan pola jumlah perjalanan, jam sibuk, tarif, pembayaran, dan lokasi pickup/dropoff berguna untuk memahami aktivitas layanan taksi.
 
-### 1.2 Target Pengguna (Target Audience)
-*Siapa pengguna utama produk data ini? (Misal: analis meteorologi BMKG, pemangku kebijakan bencana daerah, pelaku logistik maritim, atau masyarakat umum).*
+Dashboard ini menyaring catatan berdasarkan tanggal, bulan, tipe pembayaran, dan pickup location ID. Pengguna dapat membandingkan pola perjalanan tanpa harus memuat puluhan juta baris ke memori antarmuka.
 
-### 1.3 Nilai Tambah & Wawasan Utama
-*Wawasan atau keputusan apa yang bisa diambil oleh pengguna setelah berinteraksi dengan dashboard ini?*
+### Sasaran pengguna
 
----
+- Mahasiswa dan pengajar yang mempelajari analisis data skala besar.
+- Analis transportasi yang membutuhkan eksplorasi awal atas pola perjalanan dan tarif.
+- Pengguna umum yang ingin melihat pola historis taksi New York.
 
-## 2. Sumber Dataset & Skala Data
+Dashboard bersifat eksploratif; temuan tidak dimaksudkan sebagai estimasi kausal atau rekomendasi kebijakan.
+
+### Pertanyaan analitik
+
+- Bagaimana volume perjalanan berubah menurut tanggal dan jam pickup?
+- Bagaimana komposisi metode pembayaran dan nilai tarif?
+- Pickup dan dropoff Location ID mana yang paling sering muncul pada filter yang dipilih?
+- Apa anomali kualitas data yang perlu diperhatikan sebelum analisis lanjutan?
+
+## 2. Dataset dan Skala
 
 | Parameter | Keterangan |
-|-----------|------------|
-| **Nama Dataset** | [Nama Dataset, misal: BMKG Open Data / Satu Data Indonesia / E-Commerce] |
-| **Sumber Resmi** | [Tautan URL portal data] |
-| **Format Awal** | [CSV / Parquet / JSON API] |
-| **Ukuran Data** | [Minimal >500 MB atau >1 Juta Baris] |
-| **Dimensi Waktu / Temporal** | [Rentang tanggal data, misal: 2024–2026, frekuensi per menit/jam] |
-| **Fitur / Kolom Kunci** | [Sebutkan kolom-kolom analitik penting] |
+|---|---|
+| Dataset | NYC Yellow Taxi Trip Records 2024 |
+| Sumber resmi | [NYC TLC Trip Record Data](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) |
+| Mirror yang digunakan | [dknoxon/nyc-tlc-yellow-2024-25](https://huggingface.co/datasets/dknoxon/nyc-tlc-yellow-2024-25) |
+| Format | 12 file Parquet, satu file per bulan |
+| Ukuran hasil unduh | 693,001,713 bytes (693.00 MB desimal) |
+| Baris | 41,169,720 |
+| Periode partisi | Januari-Desember 2024 |
+| Pickup bertanggal 2024 | 41,169,664 |
 
----
+Kolom analitik utama mencakup `tpep_pickup_datetime`, `tpep_dropoff_datetime`, `passenger_count`, `trip_distance`, `fare_amount`, `tip_amount`, `total_amount`, `payment_type`, `PULocationID`, dan `DOLocationID`. Skema lengkap dan hasil pemeriksaan data tercatat di [data/README.md](../data/README.md).
 
-## 3. Diagram Arsitektur Data & Aliran Informasi
+Data sumber memiliki 56 baris dengan timestamp pickup di luar 2024, 731,024 nilai `fare_amount` negatif, 609,344 nilai `total_amount` negatif, dan 1,575 waktu dropoff sebelum pickup. Dashboard membatasi timestamp pickup ke 2024 dan menampilkan indikator anomali; file sumber tidak dimodifikasi.
 
-Gambarkan alur bagaimana data mengalir dari disk mentah hingga ke antarmuka pengguna:
+## 3. Arsitektur dan Aliran Data
 
 ```mermaid
 flowchart TD
-    A[Dataset Mentah >1M Baris Parquet/CSV] --> B[DuckDB In-Process Analytics Engine]
-    B -->|Filter & Agregasi Cepat| C[Polars LazyFrame Transformation]
-    C -->|Hasil Ringkas Terstruktur| D[Streamlit Caching Layer @st.cache_data]
-    D --> E[Interactive UI Controls: Sidebar Widgets & Date Pickers]
-    E --> F[Plotly Express / Altair Charts]
-    F --> G[HuggingFace Spaces Live Web App]
+    A[NYC TLC public records] --> B[Hugging Face dataset mirror]
+    B --> C[download_dataset.py: pilih 12 partisi 2024]
+    C --> D[data/raw/year=2024/month=NN/*.parquet]
+    D --> E[DuckDB: filter dan agregasi SQL]
+    E --> F[Polars: moving average dan hasil ringkas]
+    F --> G[Streamlit @st.cache_data]
+    G --> H[Filter tanggal, bulan, pembayaran, pickup ID]
+    H --> I[Plotly: tren, tarif, pembayaran, lokasi]
+    I --> J[Hugging Face Spaces / Docker]
 ```
 
----
+`data/raw/` dan seluruh file Parquet dikecualikan dari Git. Jika file tidak tersedia (misalnya pada container Space yang baru), aplikasi mengunduh partisi tahun 2024 dari mirror publik. Mekanisme `snapshot_download` menggunakan cache lokal Hugging Face ketika file sudah tersedia.
 
-## 4. Rencana Pemrosesan Data & Strategi Caching
+## 4. Pipeline, Query Engine, dan Caching
 
-### 4.1 Peran DuckDB (SQL Engine)
-- Bagaimana data dibaca? (Contoh: pembacaan langsung direktori file Parquet berpartisi temporal).
-- Operasi analitik berat apa yang didelegasikan ke DuckDB? (Contoh: `SUMMARIZE`, window function running total, agregasi bulanan/wilayah).
+### Ekstraksi
 
-### 4.2 Peran Polars (Transformasi Data)
-- Operasi apa yang dilakukan di Polars? (Contoh: pembuatan fitur lag, moving average, dekomposisi temporal, atau pivoting).
+`download_dataset.py` memeriksa file di repository, memilih hanya pola `year=2024/month=NN/*.parquet`, mengunduh ke `data/raw/`, menampilkan progres dan ukuran, serta melaporkan kegagalan. Folder dan partisi tujuan dibuat otomatis.
 
-### 4.3 Strategi Optimasi Memori & Caching Streamlit
-- Bagaimana mencegah aplikasi reload lambat saat pengguna mengubah filter? (Gunakan `@st.cache_data` pada fungsi kueri berat).
-- Batas memori cloud HuggingFace Spaces gratis adalah 16GB RAM; pastikan tidak menyimpan dataset mentah 1 juta baris langsung di memori Streamlit session state!
+### DuckDB
 
----
+DuckDB membaca file Parquet secara langsung dengan proyeksi kolom dan filter pushdown. Query menghitung KPI (median memakai `APPROX_QUANTILE` untuk mengurangi biaya komputasi), deret waktu harian/jam, komposisi pembayaran, peringkat lokasi, sampel tarif, cuplikan data, serta indikator kualitas. Baris mentah tidak dimuat sekaligus ke state Streamlit.
 
-## 5. Rencana Tampilan Dashboard (Wireframe & Fitur UI)
+### Polars
 
-1. **Header & Key Metrics KPI:**
-   - 4 Kartu metrik ringkasan (Total data, rata-rata, rekor ekstrem, tren persentase).
-2. **Filter Interaktif (Sidebar):**
-   - Pemilihan stasiun/wilayah, slider rentang tanggal, filter kategori.
-3. **Panel Visualisasi Utama:**
-   - **Tab 1 — Tren Temporal:** Line chart interaktif dengan range slider dan moving average.
-   - **Tab 2 — Analisis Distribusi & Anomali:** Box plot dan deteksi pencilan.
-   - **Tab 3 — Peta Wilayah / Spasial:** Choropleth map sebaran provinsi atau scatter map koordinat stasiun.
-   - **Tab 4 — Tabel Data Detail:** Tampilan cuplikan data terfilter dengan opsi download ringkasan CSV.
+Hasil agregasi DuckDB dikonversi ke Polars untuk transformasi ringan, termasuk rata-rata bergerak tujuh hari. Hasil ringkas tersebut kemudian digunakan untuk visualisasi dan tabel.
 
----
+### Cache dan memori
 
-## 6. Pembagian Tugas & Tanggung Jawab Anggota Tim
+Fungsi pembacaan opsi filter, kualitas, skema, dan hasil query dibungkus `st.cache_data`. Data mentah tetap di disk; cache menyimpan hanya hasil ringkasan berdasarkan file dan parameter filter.
 
-| Anggota Tim | Tanggung Jawab Utama di Phase 1 - 4 |
-|-------------|-------------------------------------|
-| Mahasiswa 1 | Desain arsitektur, data pipeline, dan integrasi Dockerfile |
-| Mahasiswa 2 | Penyusunan kueri analitik DuckDB dan optimasi partisi Parquet |
-| Mahasiswa 3 | Desain antarmuka Streamlit, visualisasi Plotly, dan deployment ke HF Spaces |
+## 5. Fitur Dashboard
+
+- **Tren Perjalanan:** jumlah perjalanan per hari dengan rata-rata bergerak 7 hari dan jumlah pickup per jam.
+- **Tarif & Pembayaran:** komposisi tipe pembayaran, box plot fare, dan hubungan jarak dengan fare.
+- **Lokasi:** peringkat 15 pickup dan dropoff Location ID teratas.
+- **Data & Kualitas:** cuplikan maksimal 500 perjalanan terfilter, unduhan CSV, skema, jumlah baris, serta indikator anomali.
+- **Filter:** bulan, rentang tanggal pickup, tipe pembayaran, dan pickup Location ID.
+
+Dataset yang digunakan tidak menyertakan koordinat atau lookup nama zona. Karena itu dashboard menampilkan Location ID dan tidak mengklaim menyediakan peta geografis.
+
+## 6. Menjalankan Secara Lokal
+
+```bash
+pip install -r requirements.txt
+python download_dataset.py
+streamlit run app.py
+```
+
+Dashboard dibuka pada `http://localhost:8501`. Untuk membangun container:
+
+```bash
+docker build -t bigdata-dashboard .
+docker run -p 8501:8501 bigdata-dashboard
+```
+
+## 7. Pembagian Peran
+
+Informasi anggota tercatat di [identitas.md](../identitas.md). Tanggung jawab implementasi proyek mencakup perancangan arsitektur, pipeline dan query, dashboard, pengujian, serta deployment.
