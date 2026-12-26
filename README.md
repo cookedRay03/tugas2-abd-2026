@@ -59,6 +59,14 @@ Diagram dan penjelasan lengkap: [docs/architecture.md](docs/architecture.md).
 
 Validasi menemukan 41,169,664 baris dengan timestamp pickup pada 2024. Ada 56 timestamp pickup di luar tahun tersebut, 731,024 nilai fare negatif, 609,344 nilai total tarif negatif, dan 1,575 waktu dropoff sebelum pickup. Baris sumber tidak diubah; analisis dashboard membatasi tanggal pickup ke 2024 dan menampilkan catatan kualitas.
 
+## Kepatuhan UU Pelindungan Data Pribadi (UU PDP)
+
+Penggunaan dataset pada proyek ini memperhatikan prinsip **Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)**:
+
+- **Data publik & tanpa identitas pribadi (PII):** Dataset NYC Yellow Taxi Trip Records merupakan data terbuka resmi dari NYC TLC yang tidak memuat identitas pribadi penumpang maupun pengemudi (tidak ada nama, NIK, nomor telepon, nomor kartu pembayaran, alamat spesifik, ataupun koordinat GPS presisi; lokasi hanya direpresentasikan oleh `PULocationID` dan `DOLocationID`).
+- **Pembatasan tujuan & minimalisasi data:** Pemrosesan hanya ditujukan untuk eksplorasi statistik akademik (volume perjalanan, jam sibuk, tarif, dan metode pembayaran), bukan untuk pelacakan atau pembuatan profil individu.
+- **Keamanan & tata kelola:** File data mentah dikecualikan dari repository Git (`.gitignore`), dan antarmuka hanya menampilkan hasil agregasi serta cuplikan maksimal 500 baris untuk meminimalkan eksposur data mentah.
+
 ## Menjalankan Lokal
 
 ```bash
