@@ -88,7 +88,7 @@ docker run -p 8501:8501 bigdata-dashboard
 
 - **Space yang tercantum:** [WiraYudha/ABD-Tugas2](https://huggingface.co/spaces/WiraYudha/ABD-Tugas2)
 - **Status deploy aplikasi Streamlit:** belum terverifikasi. Space saat ini tercatat sebagai `static`; Space perlu dikonfigurasi sebagai Docker sebelum dashboard ini dapat berjalan di sana.
-- **Video demo 3-5 menit:** akan ditambahkan oleh anggota tim.
+- **Video demo 3-5 menit:** [Tonton Demo di YouTube](https://youtu.be/1_rrvfVNtQs)
 
 ## Struktur Proyek
 
