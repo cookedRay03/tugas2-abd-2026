@@ -19,6 +19,7 @@ data/processed/
 *.zip
 *.tar.gz
 !data/README.md
+eda_report.html
 
 # OS
 .DS_Store

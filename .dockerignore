@@ -1,0 +1,8 @@
+.git/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+data/raw/
+*.parquet
+eda_report.html

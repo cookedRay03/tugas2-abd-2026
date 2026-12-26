@@ -17,6 +17,13 @@ def format_rupiah(nilai: Union[int, float]) -> str:
     return f"Rp {nilai:,.0f}".replace(",", ".")
 
 
+def format_usd(nilai: Union[int, float, None]) -> str:
+    """Format a monetary value in US dollars."""
+    if nilai is None:
+        return "$0.00"
+    return f"${nilai:,.2f}"
+
+
 def format_angka_ringkas(angka: Union[int, float]) -> str:
     """Memformat angka besar menjadi notasi ringkas (K, M, B).
 
